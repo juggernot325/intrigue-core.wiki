@@ -1,6 +1,4 @@
-# Development
-
-## Running Local Development with Docker Compose
+# Running Local Development with Docker
 
 BloodHound CE contains a development Docker Compose setup that focuses on making it easy to validate changes to the application in development mode. The following features are available:
 
@@ -18,27 +16,27 @@ The following is a map of where you can find the configuration files that govern
 * `tools/docker-compose/`: contains our Dockerfiles used to build the development images and any supporting files they need
 * `local-harnesses/`: contains templates for configuration files compatible with this system (as well as local only copies of the actual configuration files you use)
 
-### Configuration
+# Configuration
 
 If you're getting started for the first time, or want to reset your configuration files, you can use `just init` to get everything setup with defaults. No manual configuration should be required unless you want to change how the system runs in some way.
 
-#### Environment File
+## Environment File
 
 We have a `.env.example` file available that enumerates the environment variables that the docker compose services support. This includes options like service port forwards (in case you have other things running on the default ports), changing the service hostnames, changing which `build.config.json` file you would like to have read when starting up (allows you to have multiple config files and easily switch which is being read on each run), and changing database credentials.
 
 It can be used by copying any values you want to `.env` and modifying as needed. Note that you don't need to keep all the environment variables in your local copy, and can instead allow docker compose to use the defined defaults for anything you don't want to change. The defaults in `.env.example` should generally be kept in sync with the defaults defined in `docker-compose.dev.yml`.
 
-### Build Configuration
+## Build Configuration
 
 BloodHound supports configuring many options through either environment variables or a configuration json file. The template `local-harnesses/build.config.json.template` contains defaults that work out of the box with our docker compose system, with some helpful development options set (not requiring password reset on initial login, setting a static password, etc). The `just init` command will copy this template for you by default, but you can create additional `*.config.json` files if you want to have multiple configurations set up for different scenarios you want to develop against, and change the `BH_CONFIG_FILE` env var in your local `.env` file to point at the config you wish to use at any given time.
 
-### Integration Test Configuration
+## Integration Test Configuration
 
 BloodHound has many integration/E2E tests in its suite. These can either be exercised through your IDE or using `beagle`. However, you'll need to define real databases for these integration tests to run against and pass a configuration as an environment variable. The configuration that gets used by default (when using VS Code or `just`) is `local-harnesses/integration.config.json` which is made from the corresponding template when you run `just init`. Normally you shouldn't need to alter this file, but if you need to pass different API config values, this is the file to change.
 
 The testing databases are defined in `docker-compose.testing.yml` and there's a useful `just` recipe to get them started up.
 
-## Usage
+# Usage
 
 The best way to interact with our dev environment is using `just`. There are a number of `just` commands tailored to different development needs, including:
 
@@ -59,7 +57,7 @@ The best way to interact with our dev environment is using `just`. There are a n
 * `just bh-testing-clear-volumes`: runs `docker compose down -v` against the testing containers, removing all data from the database volumes
     * Useful when you just need your testing databases wiped clean
 
-## FAQ
+# FAQ
 
 **Q: I'm getting an error related to writing the `go.work.sum` file, how do I fix it?**  
 A: Run `just build -v` to do a local build of the system. This will update your local `go.work.sum` file for you. Since the container uses the same `go.work.sum` that you have locally, it needs to be up to date. A better solution is in the works, but making the volume not read-only brings a lot of headaches so this needs to be fixed with better tooling outside of Docker.
